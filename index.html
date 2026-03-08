@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk Football HD | The Ultimate Fan Quiz</title>
+    <style>
+        :root {
+            --gold: #fcc200;
+            --red: #e63946;
+            --yt-red: #ff0000;
+            --dark: #0a0908;
+            --white: #ffffff;
+            --gray: #2b2d42;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--dark); color: var(--white); margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .container { width: 90%; max-width: 700px; background: var(--gray); padding: 40px; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.8); border: 2px solid var(--gold); text-align: center; }
+        h1 { font-size: 2.5rem; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; }
+        .difficulty-box { display: flex; flex-direction: column; gap: 15px; margin-top: 30px; }
+        .btn { padding: 15px 25px; border: none; border-radius: 50px; cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: all 0.3s; color: white; text-transform: uppercase; text-decoration: none; display: inline-block; }
+        .btn-easy { background: #2a9d8f; }
+        .btn-medium { background: #f4a261; }
+        .btn-hard { background: #e76f51; }
+        .btn-yt { background: var(--yt-red); margin-top: 20px; font-size: 0.9rem; }
+        .btn-yt:hover { background: #cc0000; transform: scale(1.05); }
+        .btn-option { background: rgba(255,255,255,0.1); width: 100%; margin: 10px 0; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-option:hover { background: var(--gold); color: var(--dark); }
+        .hidden { display: none; }
+        .progress-bar { height: 10px; background: #444; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.3s; }
+        #score-display { font-size: 2rem; color: var(--gold); font-weight: bold; }
+        .footer { margin-top: 30px; font-size: 0.8rem; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="home-screen">
+        <h1>Talk Football HD</h1>
+        <p>A gift for the fans. Choose your level and prove your knowledge!</p>
+        <a href="https://www.youtube.com/@TalkFootballHD" target="_blank" class="btn btn-yt">📺 Visit Talk Football HD</a>
+        <div class="difficulty-box">
+            <button class="btn btn-easy" onclick="initQuiz('easy')">Easy (Beginner)</button>
+            <button class="btn btn-medium" onclick="initQuiz('medium')">Medium (True Fan)</button>
+            <button class="btn btn-hard" onclick="initQuiz('hard')">Hard (Football Expert)</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <h3 id="question-text"></h3>
+        <div id="options-container"></div>
+        <p>Question <span id="current-q-num">1</span> of 10</p>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h1>Final Score</h1>
+        <div id="score-display">0/10</div>
+        <p id="feedback-text"></p>
+        <button class="btn btn-easy" style="margin-top:20px" onclick="location.reload()">Back to Menu</button>
+        <br>
+        <a href="https://www.youtube.com/@TalkFootballHD" target="_blank" class="btn btn-yt">Subscribe to Talk Football HD</a>
+    </div>
+    
+    <div class="footer">Built for the Talk Football HD Community</div>
+</div>
+
+<script>
+const quizData = {
+    easy: [
+        {q: "Which country has won the most World Cups?", a: ["Germany", "Italy", "Brazil", "Argentina"], c: 2},
+        {q: "What is Lionel Messi's home country?", a: ["Spain", "Argentina", "Portugal", "Brazil"], c: 1},
+        {q: "How many players are on a team on the field?", a: ["10", "12", "11", "9"], c: 2},
+        {q: "Which club does Cristiano Ronaldo most famously play for in Spain?", a: ["Barcelona", "Atletico Madrid", "Real Madrid", "Sevilla"], c: 2},
+        {q: "What is the duration of a standard football match?", a: ["90 mins", "80 mins", "100 mins", "45 mins"], c: 0},
+        {q: "Which league is played in England?", a: ["La Liga", "Serie A", "Premier League", "Bundesliga"], c: 2},
+        {q: "Who is the 'King of Football'?", a: ["Pele", "Maradona", "Zidane", "Neymar"], c: 0},
+        {q: "What color card means a player is sent off?", a: ["Yellow", "Green", "Red", "Blue"], c: 2},
+        {q: "Which part of the body can't touch the ball (except keeper)?", a: ["Head", "Chest", "Hands", "Feet"], c: 2},
+        {q: "Which team is nicknamed 'The Red Devils'?", a: ["Liverpool", "Man United", "Arsenal", "Chelsea"], c: 1},
+        {q: "Which stadium is the home of England's national team?", a: ["Old Trafford", "Anfield", "Wembley", "Etihad"], c: 2},
+        {q: "Who won the 2022 World Cup?", a: ["France", "Argentina", "Brazil", "Croatia"], c: 1},
+        {q: "Which team plays at Anfield?", a: ["Everton", "Man City", "Liverpool", "Leeds"], c: 2},
+        {q: "How many minutes are in half-time?", a: ["10", "20", "15", "5"], c: 2},
+        {q: "Which player is known for 'SIUUU'?", a: ["Messi", "Neymar", "Ronaldo", "Mbappe"], c: 2},
+        {q: "Who is the 'Egyptian King' of Liverpool?", a: ["Salah", "Mane", "Firmino", "Diaz"], c: 0},
+        {q: "In which country is the 2026 World Cup hosted?", a: ["USA/Canada/Mexico", "Qatar", "Russia", "Brazil"], c: 0},
+        {q: "What is a 'Hat-trick'?", a: ["2 goals", "3 goals", "4 goals", "1 goal"], c: 1},
+        {q: "Which club has 'Mes que un club' as their motto?", a: ["Real Madrid", "Barcelona", "PSG", "Bayern"], c: 1},
+        {q: "Who is the main goalkeeper for Liverpool?", a: ["Ederson", "Alisson", "De Gea", "Courtois"], c: 1},
+        {q: "Which club is known as 'Los Blancos'?", a: ["Valencia", "Atletico", "Real Madrid", "Villarreal"], c: 2},
+        {q: "What is the penalty spot distance?", a: ["10 yards", "12 yards", "15 yards", "11 yards"], c: 1},
+        {q: "Which country is Erling Haaland from?", a: ["Sweden", "Denmark", "Norway", "Finland"], c: 2},
+        {q: "Who won the 2023 Champions League?", a: ["Man City", "Inter Milan", "Real Madrid", "Bayern"], c: 0},
+        {q: "Which team is known as 'The Gunners'?", a: ["Tottenham", "Arsenal", "West Ham", "Fulham"], c: 1},
+        {q: "What is the nickname of the Brazilian national team?", a: ["The Blues", "Seleção", "La Albiceleste", "The Lions"], c: 1},
+        {q: "Who is the manager of Man City (2024)?", a: ["Klopp", "Arteta", "Guardiola", "Ten Hag"], c: 2},
+        {q: "What is a 'Clean Sheet'?", a: ["Winning 5-0", "Not conceding a goal", "A new jersey", "Winning the league"], c: 1},
+        {q: "Which ball is used in the Champions League?", a: ["Nike", "Adidas (Stars)", "Puma", "Umbro"], c: 1},
+        {q: "What is the maximum number of substitutions in most leagues?", a: ["3", "4", "5", "6"], c: 2},
+        {q: "Which color is the card for a warning?", a: ["Yellow", "Orange", "Red", "Pink"], c: 0},
+        {q: "Which city are Rangers and Celtic from?", a: ["London", "Glasgow", "Edinburgh", "Dublin"], c: 1},
+        {q: "Who is the all-time top scorer for Brazil?", a: ["Pele", "Neymar", "Ronaldo Nazario", "Romario"], c: 1},
+        {q: "What is the name of Barcelona's stadium?", a: ["Bernabeu", "San Siro", "Spotify Camp Nou", "Old Trafford"], c: 2},
+        {q: "Which club does Kylian Mbappe play for (2024)?", a: ["PSG", "Monaco", "Real Madrid", "Liverpool"], c: 2},
+        {q: "Which team did David Beckham play for in USA?", a: ["LA Galaxy", "Inter Miami", "NY Red Bulls", "DC United"], c: 0},
+        {q: "How many years are between World Cups?", a: ["2", "3", "4", "5"], c: 2},
+        {q: "Which Italian city are AC Milan and Inter from?", a: ["Rome", "Milan", "Turin", "Naples"], c: 1},
+        {q: "Which team plays in the 'Old Firm' derby?", a: ["Man Utd vs City", "Celtic vs Rangers", "Arsenal vs Spurs", "Real vs Barca"], c: 1},
+        {q: "Who is known as 'CR7'?", a: ["Clarence Seedorf", "Cristiano Ronaldo", "Christian Eriksen", "Cesc Fabregas"], c: 1},
+        {q: "What is the nickname of Chelsea FC?", a: ["The Gunners", "The Blues", "The Reds", "The Hammers"], c: 1},
+        {q: "Which country hosted the 2014 World Cup?", a: ["Germany", "Brazil", "South Africa", "Russia"], c: 1},
+        {q: "What is the home ground of Bayern Munich?", a: ["Allianz Arena", "Signal Iduna Park", "Wembley", "San Siro"], c: 0},
+        {q: "Which player has the nickname 'La Pulga'?", a: ["Neymar", "Messi", "Suarez", "Dybala"], c: 1},
+        {q: "Which club did Alex Ferguson manage for 26 years?", a: ["Aberdeen", "Man United", "Everton", "Arsenal"], c: 1},
+        {q: "What is the main color of the Italian national team?", a: ["Green", "White", "Blue", "Red"], c: 2},
+        {q: "Who is the top scorer for England?", a: ["Rooney", "Kane", "Lineker", "Charlton"], c: 1},
+        {q: "Which team plays at the 'Etihad Stadium'?", a: ["Newcastle", "Man City", "Man Utd", "Leicester"], c: 1},
+        {q: "Which country is Robert Lewandowski from?", a: ["Germany", "Poland", "Austria", "Hungary"], c: 1},
+        {q: "Which club does Jude Bellingham play for?", a: ["Dortmund", "Real Madrid", "Man City", "Liverpool"], c: 1}
+    ],
+    medium: [
+        {q: "Who won the Euro 2004?", a: ["Portugal", "Greece", "France", "Czech Republic"], c: 1},
+        {q: "Which club has the nickname 'The Old Lady'?", a: ["Lazio", "Roma", "Juventus", "Napoli"], c: 2},
+        {q: "Who is the all-time top scorer in the Champions League?", a: ["Messi", "Ronaldo", "Lewandowski", "Benzema"], c: 1},
+        {q: "In which year was the first World Cup held?", a: ["1930", "1950", "1924", "1934"], c: 0},
+        {q: "Which club did Zlatan Ibrahimovic never play for?", a: ["Bayern Munich", "Ajax", "Malmo", "Inter Milan"], c: 0},
+        {q: "Who was the first £100m player in the Premier League?", a: ["Pogba", "Grealish", "Enzo Fernandez", "Rice"], c: 1},
+        {q: "Which manager has won the most Champions Leagues?", a: ["Ferguson", "Guardiola", "Ancelotti", "Zidane"], c: 2},
+        {q: "Who scored the winning goal in the 2014 World Cup Final?", a: ["Muller", "Klose", "Gotze", "Ozil"], c: 2},
+        {q: "Which African country was first to reach a World Cup Semi-Final?", a: ["Ghana", "Cameroon", "Senegal", "Morocco"], c: 3},
+        {q: "Which stadium is known as 'The Theater of Dreams'?", a: ["Anfield", "Old Trafford", "San Siro", "Signal Iduna Park"], c: 1},
+        {q: "Which country won Euro 2020 (played in 2021)?", a: ["England", "Italy", "Spain", "Germany"], c: 1},
+        {q: "Which club did Ronaldinho play for before Barcelona?", a: ["PSG", "Milan", "Gremio", "Flamengo"], c: 0},
+        {q: "Who won the Ballon d'Or in 2007?", a: ["Messi", "Ronaldo", "Kaka", "Torres"], c: 2},
+        {q: "What is the capacity of Wembley Stadium?", a: ["80,000", "90,000", "100,000", "75,000"], c: 1},
+        {q: "Which player has the most assists in PL history?", a: ["Fabregas", "Giggs", "De Bruyne", "Lampard"], c: 1},
+        {q: "Who is the all-time top scorer for France?", a: ["Henry", "Giroud", "Mbappe", "Benzema"], c: 1},
+        {q: "Which German club is known as 'BVB'?", a: ["Bayern", "Leipzig", "Dortmund", "Leverkusen"], c: 2},
+        {q: "Who won the Golden Boot in the 2018 World Cup?", a: ["Harry Kane", "Mbappe", "Griezmann", "Lukaku"], c: 0},
+        {q: "Which team won the first Premier League (1992/93)?", a: ["Blackburn", "Arsenal", "Man United", "Liverpool"], c: 2},
+        {q: "Which player is nicknamed 'The Egyptian King'?", a: ["Salah", "Mane", "Elneny", "Mahrez"], c: 0},
+        {q: "Who is the most expensive defender ever (as of 2023)?", a: ["Maguire", "Van Dijk", "Gvardiol", "Fofana"], c: 2},
+        {q: "In which city is the 'Derby della Madonnina' played?", a: ["Rome", "Milan", "Turin", "Genoa"], c: 1},
+        {q: "Which country has the most Euro titles?", a: ["Germany & Spain", "Italy & France", "Portugal & Greece", "England"], c: 0},
+        {q: "Who is the youngest scorer in World Cup history?", a: ["Pele", "Mbappe", "Gavi", "Owen"], c: 0},
+        {q: "Which club did Luis Suarez play for before Liverpool?", a: ["Ajax", "Groningen", "Atletico", "Nacional"], c: 0},
+        {q: "Which team went 'Invincible' in the 2003/04 PL?", a: ["Man Utd", "Chelsea", "Arsenal", "Man City"], c: 2},
+        {q: "Who is the top scorer for the German national team?", a: ["Muller", "Klose", "Podolski", "Gomez"], c: 1},
+        {q: "How many Champions League titles does Liverpool have?", a: ["4", "5", "6", "7"], c: 2},
+        {q: "Who was the captain of the England 1966 team?", a: ["Bobby Moore", "Bobby Charlton", "Geoff Hurst", "Gordon Banks"], c: 0},
+        {q: "Which club plays in the 'Yellow Submarine' nickname?", a: ["Dortmund", "Villarreal", "Cadiz", "Las Palmas"], c: 1},
+        {q: "Who won the Ballon d'Or in 2023?", a: ["Haaland", "Mbappe", "Messi", "Rodri"], c: 2},
+        {q: "Which club did Diego Maradona play for in Italy?", a: ["Juventus", "Inter", "Napoli", "AC Milan"], c: 2},
+        {q: "Which country is Luka Modric from?", a: ["Serbia", "Croatia", "Slovenia", "Bosnia"], c: 1},
+        {q: "Who is the top scorer in World Cup finals history?", a: ["Ronaldo Nazario", "Klose", "Pele", "Fontaine"], c: 1},
+        {q: "Which English club has won the most league titles?", a: ["Liverpool", "Man United", "Arsenal", "Man City"], c: 1},
+        {q: "Who is the 'Special One'?", a: ["Pep", "Klopp", "Mourinho", "Conte"], c: 2},
+        {q: "Which team did Leicester City beat to the 2016 title?", a: ["Arsenal", "Spurs", "Man City", "Liverpool"], c: 0},
+        {q: "Who is the top scorer for Belgium?", a: ["Hazard", "Lukaku", "De Bruyne", "Mertens"], c: 1},
+        {q: "Which club does Son Heung-min play for?", a: ["Arsenal", "Tottenham", "Chelsea", "Man Utd"], c: 1},
+        {q: "What was the score in the 2014 Brazil vs Germany semi?", a: ["5-1", "7-1", "6-0", "4-0"], c: 1},
+        {q: "Who is the all-time top scorer for Real Madrid?", a: ["Raul", "Benzema", "Ronaldo", "Di Stefano"], c: 2},
+        {q: "Which country won the first Euro (1960)?", a: ["Soviet Union", "Germany", "Spain", "France"], c: 0},
+        {q: "Which player has won the most Champions Leagues?", a: ["Ronaldo", "Gento", "Modric", "Benzema"], c: 1},
+        {q: "Who is the current manager of France (2024)?", a: ["Zidane", "Deschamps", "Henry", "Wenger"], c: 1},
+        {q: "Which club plays at the Wanda Metropolitano?", a: ["Real Madrid", "Atletico Madrid", "Getafe", "Rayo Vallecano"], c: 1},
+        {q: "Who won the Champions League with 3 different clubs?", a: ["Ronaldo", "Seedorf", "Eto'o", "Ibrahimovic"], c: 1},
+        {q: "Which country hosted the 1994 World Cup?", a: ["USA", "Italy", "France", "Mexico"], c: 0},
+        {q: "Which club did Petr Cech join after Chelsea?", a: ["Spurs", "Arsenal", "West Ham", "Fulham"], c: 1},
+        {q: "Who scored the 'Hand of God' goal?", a: ["Pele", "Maradona", "Suarez", "Messi"], c: 1},
+        {q: "Which club did Thierry Henry leave Arsenal for?", a: ["Juventus", "Barcelona", "NY Red Bulls", "PSG"], c: 1}
+    ],
+    hard: [
+        {q: "Who is the only player to score in 5 different World Cups?", a: ["Messi", "Ronaldo", "Pele", "Muller"], c: 1},
+        {q: "Which team won the Champions League in 1995?", a: ["Ajax", "Milan", "Juventus", "Marseille"], c: 0},
+        {q: "Who holds the record for most PL goals in a single 38-game season?", a: ["Salah", "Haaland", "Suarez", "Ronaldo"], c: 1},
+        {q: "Which player has the most appearances in PL history?", a: ["Giggs", "James", "Barry", "Milner"], c: 2},
+        {q: "Who was the first African to win the Ballon d'Or?", a: ["George Weah", "Eto'o", "Drogba", "Salah"], c: 0},
+        {q: "Which club won the first ever European Cup in 1956?", a: ["Benfica", "Real Madrid", "Milan", "Reims"], c: 1},
+        {q: "Who scored the fastest goal in World Cup history?", a: ["Hakan Sukur", "Dempsey", "Muller", "Ronaldo"], c: 0},
+        {q: "Which club did Frank Lampard manage first?", a: ["Chelsea", "Derby County", "Everton", "Man City"], c: 1},
+        {q: "Who is the only manager to win the league in the 'Big 5' European leagues?", a: ["Pep", "Mourinho", "Ancelotti", "Conte"], c: 2},
+        {q: "Which country won the most Copa America titles?", a: ["Brazil", "Uruguay", "Argentina", "Chile"], c: 2},
+        {q: "Who won the World Cup as both a player and a manager?", a: ["Zagallo, Beckenbauer, Deschamps", "Zidane, Pele, Maradona", "Cruyff, Guardiola, Klopp", "Xavi, Henry, Raul"], c: 0},
+        {q: "Which stadium has hosted the most World Cup finals?", a: ["Wembley", "Maracanã", "Azteca", "Stade de France"], c: 2},
+        {q: "Who is the only player to win the World Cup 3 times?", a: ["Cafu", "Pele", "Maradona", "Ronaldo"], c: 1},
+        {q: "Which player has the most red cards in football history?", a: ["Sergio Ramos", "Gerardo Bedoya", "Pepe", "Roy Keane"], c: 1},
+        {q: "Which club did Jurgen Klopp manage before Dortmund?", a: ["Mainz 05", "Schalke", "Leverkusen", "Stuttgart"], c: 0},
+        {q: "Who is the youngest player to ever play in a World Cup?", a: ["Pele", "Norman Whiteside", "Eto'o", "Gavi"], c: 1},
+        {q: "Which English player has won the most trophies?", a: ["Rooney", "Scholes", "Phil Neal", "Giggs"], c: 2},
+        {q: "Who is the all-time top scorer for Italy?", a: ["Baggio", "Del Piero", "Riva", "Meazza"], c: 2},
+        {q: "Which club did Dennis Bergkamp join Arsenal from?", a: ["Ajax", "Inter Milan", "PSV", "AC Milan"], c: 1},
+        {q: "Who was the goalkeeper in the 'Invincibles' season?", a: ["Seaman", "Lehmann", "Almunia", "Wright"], c: 1},
+        {q: "Which country is the player Khvicha Kvaratskhelia from?", a: ["Georgia", "Armenia", "Russia", "Ukraine"], c: 0},
+        {q: "Who scored the winning goal in the Euro 2016 final?", a: ["Eder", "Ronaldo", "Nani", "Quaresma"], c: 0},
+        {q: "Which club has won the most Serie A titles?", a: ["Inter", "Milan", "Juventus", "Torino"], c: 2},
+        {q: "Who is the all-time top scorer for the Netherlands?", a: ["Van Basten", "Van Persie", "Huntelaar", "Kluivert"], c: 1},
+        {q: "In what year did the Munich Air Disaster occur?", a: ["1954", "1958", "1962", "1950"], c: 1},
+        {q: "Who was the first player to be sold for £1 million?", a: ["Trevor Francis", "Kevin Keegan", "George Best", "Paul Gascoigne"], c: 0},
+        {q: "Which player scored the 'Goal of the Century'?", a: ["Messi", "Maradona", "Pele", "Zidane"], c: 1},
+        {q: "Which country hosted the 1982 World Cup?", a: ["Italy", "Spain", "Mexico", "Argentina"], c: 1},
+        {q: "Who is the record goalscorer for Portugal (excluding Ronaldo)?", a: ["Eusebio", "Pauleta", "Figo", "Nuno Gomes"], c: 1},
+        {q: "Which club is nicknamed 'The Black Cats'?", a: ["Newcastle", "Sunderland", "Hull City", "Wolves"], c: 1},
+        {q: "Who was the 'Non-Flying Dutchman'?", a: ["Cruyff", "Bergkamp", "Van Nistelrooy", "Robben"], c: 1},
+        {q: "Which player won the Ballon d'Or in 1998?", a: ["Ronaldo", "Zidane", "Suker", "Owen"], c: 1},
+        {q: "Who is the only player to score in a CL, UEFA Cup, Cup Winners Cup, and Super Cup final?", a: ["Ronaldo", "Gerrard", "Pedro", "Ibrahimovic"], c: 1},
+        {q: "Which team won the 1988 Euros?", a: ["Netherlands", "USSR", "Germany", "Italy"], c: 0},
+        {q: "Who was the manager of Greece when they won Euro 2004?", a: ["Otto Rehhagel", "Santos", "Scolari", "Hiddink"], c: 0},
+        {q: "Which club did Clarence Seedorf win his first CL with?", a: ["Milan", "Ajax", "Real Madrid", "Sampdoria"], c: 1},
+        {q: "Who is the all-time top scorer for Spain?", a: ["Raul", "David Villa", "Torres", "Morata"], c: 1},
+        {q: "Which player has the most assists in a single PL season (20)?", a: ["Henry & De Bruyne", "Ozil", "Fabregas", "Lampard"], c: 0},
+        {q: "How many times has Nottingham Forest won the European Cup?", a: ["0", "1", "2", "3"], c: 2},
+        {q: "Who is the only goalkeeper to win the Ballon d'Or?", a: ["Buffon", "Neuer", "Yashin", "Casillas"], c: 2},
+        {q: "Which country is the player Alphonso Davies from?", a: ["USA", "Ghana", "Canada", "Liberia"], c: 2},
+        {q: "Which team did Jose Mourinho manage after Porto?", a: ["Chelsea", "Inter", "Real Madrid", "Man Utd"], c: 0},
+        {q: "Who was the top scorer in the 2010 World Cup?", a: ["Muller", "Forlan", "Sneijder", "Villa (All 5 goals)"], c: 0},
+        {q: "Which club is nicknamed 'The Toffees'?", a: ["Liverpool", "Everton", "Aston Villa", "Burnley"], c: 1},
+        {q: "Who is the most capped player in football history (international)?", a: ["Ronaldo", "Bader Al-Mutawa", "Messi", "Soh Chin Ann"], c: 0},
+        {q: "Which city is the club Flamengo from?", a: ["Sao Paulo", "Rio de Janeiro", "Brasilia", "Santos"], c: 1},
+        {q: "Who won the first ever Ballon d'Or in 1956?", a: ["Stanley Matthews", "Di Stefano", "Kopa", "Yashin"], c: 0},
+        {q: "Which club did Roberto Baggio famously miss a penalty for in the 1994 final?", a: ["Juventus", "Milan", "Italy (National)", "Brescia"], c: 2},
+        {q: "Who is the all-time top scorer for Sweden?", a: ["Ibrahimovic", "Larsson", "Brolin", "Dahlin"], c: 0},
+        {q: "Which team won the 2006 World Cup?", a: ["France", "Italy", "Germany", "Portugal"], c: 1}
+    ]
+};
+
+let currentQSet = [];
+let currentIdx = 0;
+let score = 0;
+
+function initQuiz(level) {
+    currentQSet = [...quizData[level]].sort(() => 0.5 - Math.random()).slice(0, 10);
+    currentIdx = 0;
+    score = 0;
+    document.getElementById('home-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = currentQSet[currentIdx];
+    document.getElementById('question-text').innerText = q.q;
+    document.getElementById('current-q-num').innerText = currentIdx + 1;
+    document.getElementById('progress').style.width = (currentIdx / 10) * 100 + "%";
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+    q.a.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-option';
+        b.innerText = opt;
+        b.onclick = () => handleAnswer(i);
+        container.appendChild(b);
+    });
+}
+
+function handleAnswer(choice) {
+    if(choice === currentQSet[currentIdx].c) score++;
+    currentIdx++;
+    if(currentIdx < 10) showQuestion();
+    else showResults();
+}
+
+function showResults() {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+    document.getElementById('score-display').innerText = `${score} / 10`;
+    let msg = "";
+    if(score === 10) msg = "GOAT Status! You know your ball!";
+    else if(score > 7) msg = "World Class performance!";
+    else if(score > 4) msg = "Mid-table finish. Keep watching Talk Football HD!";
+    else msg = "Relegation zone... better go watch more videos!";
+    document.getElementById('feedback-text').innerText = msg;
+}
+</script>
+</body>
+</html>
